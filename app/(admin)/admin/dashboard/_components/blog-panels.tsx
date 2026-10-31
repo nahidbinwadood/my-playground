@@ -1,11 +1,11 @@
+import { Card, CardHead, Pill } from '@/components/admin/bento';
 import CategoryLabel from '@/components/common/category-label';
-import StatusPill from '@/components/common/status-pill';
 import { IBlog, ICategory } from '@/types';
+import { FilePenLine, Files } from 'lucide-react';
 import Link from 'next/link';
 import {
   EmptyRegion,
   formatDate,
-  Panel,
   PanelAction,
   Unavailable,
 } from './dashboard-primitives';
@@ -17,28 +17,42 @@ export const DraftsPanel = ({
   blogsUnavailable: boolean;
   drafts: IBlog[];
 }) => (
-  <Panel label="Drafts" meta={blogsUnavailable ? undefined : `${drafts.length}`}>
+  <Card span={4} medium={12}>
+    <CardHead
+      icon={FilePenLine}
+      tint="amber"
+      title="Drafts"
+      subtitle="Posts waiting to be published"
+      end={
+        blogsUnavailable ? undefined : (
+          <Pill tone={drafts.length > 0 ? 'warn' : 'neutral'} dot={false}>
+            {drafts.length}
+          </Pill>
+        )
+      }
+    />
+
     {blogsUnavailable ? (
       <Unavailable what="posts" />
     ) : drafts.length > 0 ? (
-      <ul className="space-y-1 px-2 pb-2">
+      <ul className="flex flex-1 flex-col">
         {drafts.map((blog) => (
           <li
             key={blog.id}
-            className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5"
+            className="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0"
           >
             <div className="min-w-0 flex-1">
               <Link
                 href={`/admin/blogs/edit-blog/${blog.slug}`}
-                className="block truncate text-sm font-medium"
+                className="block truncate text-[13px] font-semibold text-ink transition-colors hover:text-brand-ink"
               >
                 {blog.title}
               </Link>
-              <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+              <p className="mt-0.5 text-[11.5px] tabular-nums text-ink-3">
                 {formatDate(blog.updatedAt)}
               </p>
             </div>
-            <StatusPill status={blog.isPublished} className="shrink-0" />
+            <Pill tone="warn">Draft</Pill>
           </li>
         ))}
       </ul>
@@ -48,7 +62,7 @@ export const DraftsPanel = ({
         hint="Every post is published. Saving one without publishing it queues it here."
       />
     )}
-  </Panel>
+  </Card>
 );
 
 export const RecentPostsPanel = ({
@@ -64,33 +78,41 @@ export const RecentPostsPanel = ({
   recentBlogs: IBlog[];
   categoryById: Map<string, ICategory>;
 }) => (
-  <Panel
-    className="xl:col-span-2"
-    label="Recent posts"
-    meta={
-      blogsUnavailable
-        ? undefined
-        : `${publishedCount} published · ${draftCount} drafts`
-    }
-    action={<PanelAction href="/admin/blogs">All posts</PanelAction>}
-  >
+  <Card span={12}>
+    <CardHead
+      icon={Files}
+      tint="green"
+      title="Recent posts"
+      subtitle="Published writing and open drafts"
+      end={
+        <>
+          {blogsUnavailable ? null : (
+            <Pill tone="neutral" dot={false}>
+              {publishedCount} published · {draftCount} drafts
+            </Pill>
+          )}
+          <PanelAction href="/admin/blogs">All posts</PanelAction>
+        </>
+      }
+    />
+
     {blogsUnavailable ? (
       <Unavailable what="posts" />
     ) : recentBlogs.length > 0 ? (
-      <ul className="space-y-1 px-2 pb-2">
+      <ul className="flex flex-1 flex-col">
         {recentBlogs.map((blog) => (
           <li
             key={blog.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-muted/60 sm:px-5"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-2.5 transition-colors hover:bg-paper-2 first:border-t-0"
           >
             <div className="min-w-0 flex-1">
               <Link
                 href={`/admin/blogs/edit-blog/${blog.slug}`}
-                className="block truncate text-sm font-medium"
+                className="block truncate text-[13px] font-semibold text-ink transition-colors hover:text-brand-ink"
               >
                 {blog.title}
               </Link>
-              <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+              <p className="mt-0.5 truncate text-[11.5px] text-ink-3">
                 /blogs/{blog.slug}
               </p>
             </div>
@@ -100,11 +122,13 @@ export const RecentPostsPanel = ({
               category={categoryById.get(blog.category)}
             />
 
-            <span className="hidden shrink-0 font-mono text-xs tabular-nums text-muted-foreground sm:block">
+            <span className="hidden shrink-0 text-xs tabular-nums text-ink-3 sm:block">
               {formatDate(blog.updatedAt)}
             </span>
 
-            <StatusPill status={blog.isPublished} className="shrink-0" />
+            <Pill tone={blog.isPublished ? 'good' : 'warn'}>
+              {blog.isPublished ? 'Published' : 'Draft'}
+            </Pill>
           </li>
         ))}
       </ul>
@@ -116,5 +140,5 @@ export const RecentPostsPanel = ({
         cta="Write a post"
       />
     )}
-  </Panel>
+  </Card>
 );

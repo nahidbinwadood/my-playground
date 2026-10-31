@@ -1,7 +1,7 @@
 import PageHeader from '@/components/common/page-header';
+import { Pill, PillTone } from '@/components/admin/bento';
 import { Button } from '@/components/ui/button';
 import { JOURNAL_TIME_ZONE, TReminderStatus } from '@/lib/journal';
-import { cn } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,10 +12,10 @@ const todayFmt = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
 });
 
-const REMINDER_CHIP: Record<TReminderStatus['kind'], string> = {
-  logged: 'bg-signal/12 text-signal-ink',
-  next: 'bg-warn/15 text-warn-ink',
-  done: 'bg-muted text-muted-foreground',
+const REMINDER_TONE: Record<TReminderStatus['kind'], PillTone> = {
+  logged: 'good',
+  next: 'warn',
+  done: 'neutral',
 };
 
 const reminderText = (status: TReminderStatus) =>
@@ -39,19 +39,12 @@ const DashboardHeader = ({
     action={
       <>
         {notesUnavailable ? null : (
-          <span
-            className={cn(
-              'rounded-full px-3 py-1.5 font-mono text-xs',
-              REMINDER_CHIP[reminder.kind]
-            )}
-          >
-            {reminderText(reminder)}
-          </span>
+          <Pill tone={REMINDER_TONE[reminder.kind]}>{reminderText(reminder)}</Pill>
         )}
         <Button asChild variant="outline">
           <Link href="/admin/blogs/create-blog">New post</Link>
         </Button>
-        <Button asChild className="gap-2">
+        <Button asChild>
           <Link href="/admin/notes/create-note">
             <Plus className="size-4" aria-hidden="true" />
             New note

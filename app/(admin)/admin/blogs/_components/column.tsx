@@ -39,6 +39,12 @@ const SortHeader = ({
   label: string;
 }) => {
   const sorted = column.getIsSorted();
+  // Server-paginated tables disable sorting (the API has no sort param), so the
+  // header degrades to a plain label instead of a button that does nothing.
+  if (!column.getCanSort()) {
+    return <span className="label-mono text-muted-foreground">{label}</span>;
+  }
+
   const Icon =
     sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown;
   const state =

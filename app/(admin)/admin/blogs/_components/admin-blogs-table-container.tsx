@@ -13,26 +13,42 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import {
+  PaginationData,
+  TableQueryChange,
+} from '@/components/tables/data-table-types';
 import { IBlog, ICategory } from '@/types';
 import { FileText, Loader2, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useRefreshContext } from '@/providers/refresh-provider';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { deleteBlog } from '@/actions/blog.action';
 import { adminBlogsColumn } from './column';
+import CategoryFilter from './category-filter';
 
 const AdminBlogsTableContainer = ({
   blogs,
   categories,
+  paginationData,
+  hasAnyPosts,
+  loading,
+  onQueryChange,
+  onPaginationChange,
+  onCategoryChange,
+  onReload,
 }: {
   blogs: IBlog[];
   categories: ICategory[];
+  paginationData: PaginationData;
+  hasAnyPosts: boolean;
+  loading: boolean;
+  onQueryChange: (updates: TableQueryChange) => void;
+  onPaginationChange: (pagination: { page: number; pageSize: number }) => void;
+  onCategoryChange: (category: string | null) => void;
+  onReload: () => void;
 }) => {
   const [open, setOpen] = useState(false);
   const [toggleOpen, setToggleOpen] = useState(false);
-  const { refresh } = useRefreshContext();
   const [selectedItem, setSelectedItem] = useState<IBlog | null>(null);
   const [toggleItem, setToggleItem] = useState<IBlog | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -45,7 +61,7 @@ const AdminBlogsTableContainer = ({
         const response = await deleteBlog(selectedItem?.id);
         if (response.success) {
           toast.success(response.message || 'Blog deleted successfully');
-          refresh();
+          onReload();
         } else {
           toast.error(response.message || 'Failed to delete the blog');
         }
@@ -69,7 +85,7 @@ const AdminBlogsTableContainer = ({
         const response = await toggleBlogStatus(toggleItem.id, newStatus);
         if (response.success) {
           toast.success(response.message || `Blog ${newStatus === 'PUBLISHED' ? 'published' : 'unpublished'} successfully`);
-          refresh();
+          onReload();
         } else {
           toast.error(response.message || 'Failed to update blog status');
         }
@@ -83,59 +99,79 @@ const AdminBlogsTableContainer = ({
     });
   };
 
-  const hasBlogs = blogs?.length > 0;
+  // An empty page means two different things now that search and the category
+  // filter run on the API: "nothing written yet" or "nothing matches". Only the
+  // first earns the write-your-first-post card; the second keeps the table so
+  // its toolbar stays available to clear the filter.
+  const showFirstPostCard = !hasAnyPosts;
 
   return (
-    <section>
-      {hasBlogs ? (
-        <div
-          aria-busy={isPending}
-          className={cn(
-            'transition-opacity duration-200',
-            isPending && 'pointer-events-none opacity-60'
-          )}
-        >
-          <DataTable
-            columns={adminBlogsColumn({
-              // the blog stores only the category id — resolve name and tone
-              // from the one list request the page already made
-              categoryById: new Map(categories.map((category) => [category.id, category])),
-              setSelectedItem,
-              setOpen,
-              setToggleItem,
-              setToggleOpen,
-            })}
-            data={blogs}
-            tableTitle="All posts"
-            tableDescription="Sort by any column header. Drafts stay out of the public list until you publish them."
-            emptyMessage="No posts match this view."
-          />
-        </div>
+    <section aria-busy={loading}>
+      {!showFirstPostCard ? (
+        <DataTable
+          toolbar={{
+            enableSearch: true,
+            searchPlaceholder: 'Search posts…',
+            searchKey: 'search',
+            enableReset: true,
+            customFilters: [
+              {
+                queryKey: 'category',
+                component: (
+                  <CategoryFilter
+                    categories={categories}
+                    onChange={onCategoryChange}
+                  />
+                ),
+              },
+            ],
+          }}
+          // server-paginated: one page per request, and the API has no sort
+          // param, so column headers are labels rather than dead buttons
+          paginationData={paginationData}
+          onPaginationChange={onPaginationChange}
+          onQueryChange={onQueryChange}
+          // Only the table body goes to skeleton; the page header, stats,
+          // toolbar and pager stay mounted while the next page is fetched.
+          loading={loading}
+          enableSorting={false}
+          columns={adminBlogsColumn({
+            // the blog stores only the category id — resolve name and tone
+            // from the list of categories the page already loaded
+            categoryById: new Map(
+              categories.map((category) => [category.id, category])
+            ),
+            setSelectedItem,
+            setOpen,
+            setToggleItem,
+            setToggleOpen,
+          })}
+          data={blogs}
+          tableTitle="All posts"
+          tableDescription="Drafts stay out of the public list until you publish them."
+          emptyMessage="No posts match this view. Clear the search or the category filter to see more."
+        />
       ) : (
-        <div className="rounded-[14px] bg-surface">
-          <div className="flex flex-col items-center gap-4 px-5 py-16 text-center sm:px-8">
-            <span
-              aria-hidden="true"
-              className="flex h-11 w-11 items-center justify-center rounded-md bg-muted text-muted-foreground"
-            >
-              <FileText className="h-5 w-5" />
-            </span>
-            <div className="space-y-1.5">
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                No posts yet
-              </h2>
-              <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Nothing has been written here. Posts you publish appear at
-                /blogs; drafts stay private until then.
-              </p>
-            </div>
-            <Button variant="outline" asChild>
-              <Link href="/admin/blogs/create-blog">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Write a post
-              </Link>
-            </Button>
-          </div>
+        <div className="rounded-[18px] border border-line bg-card px-5 py-16 text-center shadow-card sm:px-8">
+          <span
+            aria-hidden="true"
+            className="mx-auto flex size-11 items-center justify-center rounded-xl bg-signal-wash text-brand-ink"
+          >
+            <FileText className="size-5" />
+          </span>
+          <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em] text-ink">
+            No posts yet
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-3">
+            Nothing has been written here. Posts you publish appear at /blogs;
+            drafts stay private until then.
+          </p>
+          <Button variant="outline" asChild className="mt-5">
+            <Link href="/admin/blogs/create-blog">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Write a post
+            </Link>
+          </Button>
         </div>
       )}
 
@@ -156,7 +192,7 @@ const AdminBlogsTableContainer = ({
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isPending}
-              className="bg-fail text-background hover:bg-fail/90"
+              className="bg-fail text-white hover:bg-fail/90"
             >
               {isPending ? (
                 <span className="flex items-center gap-2">
@@ -189,7 +225,11 @@ const AdminBlogsTableContainer = ({
             <AlertDialogAction
               onClick={handleToggleStatus}
               disabled={isPending}
-              className={toggleItem?.isPublished ? 'bg-warn text-background hover:bg-warn/90' : 'bg-signal text-background hover:bg-signal/90'}
+              className={
+                toggleItem?.isPublished
+                  ? 'bg-warn text-white hover:bg-warn/90'
+                  : 'bg-ok text-white hover:bg-ok/90'
+              }
             >
               {isPending ? (
                 <span className="flex items-center gap-2">

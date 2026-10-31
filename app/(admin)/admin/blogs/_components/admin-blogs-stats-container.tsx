@@ -1,49 +1,94 @@
 'use client';
 
-import { IBlog } from '@/types';
+import { Bento, Card, Kpi } from '@/components/admin/bento';
+import {
+  CircleCheck,
+  FilePenLine,
+  Files,
+  Layers,
+  Percent,
+  Sigma,
+} from 'lucide-react';
 
-const AdminBlogsStatsContainer = ({ blogs }: { blogs: IBlog[] }) => {
-  const stats = {
-    total: blogs.length,
-    published: blogs.filter((b) => b.isPublished).length,
-    drafts: blogs.filter((b) => !b.isPublished).length,
-  };
-
-  // Counts only — every number here is derived from the rows below it.
-  const blogsStats: { label: string; value: number; hint: string }[] = [
-    {
-      label: 'All posts',
-      value: stats.total,
-      hint: 'Drafts and published together',
-    },
-    {
-      label: 'Published',
-      value: stats.published,
-      hint: 'Readable at /blogs',
-    },
-    {
-      label: 'Drafts',
-      value: stats.drafts,
-      hint: 'Not public yet',
-    },
-  ];
+// Counted by the API over the whole collection, not over the rows on screen, so
+// the figures stay correct while the table is paginated or filtered.
+const AdminBlogsStatsContainer = ({
+  totals,
+  categoryCount,
+}: {
+  totals: { total: number; published: number; drafts: number };
+  categoryCount: number;
+}) => {
+  const stats = totals;
+  const publishedRate =
+    stats.total > 0 ? Math.round((stats.published / stats.total) * 100) : null;
+  const perCategory =
+    categoryCount > 0 ? (stats.total / categoryCount).toFixed(1) : null;
 
   return (
-    <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {blogsStats?.map((item) => (
-        <div key={item?.label} className="rounded-[14px] bg-surface px-5 py-4 sm:py-5">
-          <dt className="label-mono">{item?.label}</dt>
-          <dd className="mt-2">
-            <span className="block font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
-              {item?.value}
-            </span>
-            <span className="mt-1 block text-xs text-muted-foreground">
-              {item?.hint}
-            </span>
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Bento>
+      <Card span={4}>
+        <Kpi
+          label="All posts"
+          value={stats.total}
+          icon={Files}
+          tint="accent"
+          foot="Drafts and published together"
+        />
+      </Card>
+      <Card span={4}>
+        <Kpi
+          label="Published"
+          value={stats.published}
+          icon={CircleCheck}
+          tint="green"
+          tone="ok"
+          foot="Readable at /blogs"
+        />
+      </Card>
+      <Card span={4}>
+        <Kpi
+          label="Drafts"
+          value={stats.drafts}
+          icon={FilePenLine}
+          tint="amber"
+          tone={stats.drafts > 0 ? 'warn' : 'ink'}
+          foot="Not public yet"
+        />
+      </Card>
+      <Card span={4}>
+        <Kpi
+          label="Published rate"
+          value={publishedRate === null ? '—' : `${publishedRate}%`}
+          icon={Percent}
+          tint="green"
+          tone="ok"
+          foot="Of every post written"
+        />
+      </Card>
+      <Card span={4}>
+        <Kpi
+          label="Categories"
+          value={categoryCount}
+          icon={Layers}
+          tint="violet"
+          foot="Topics in the taxonomy"
+        />
+      </Card>
+      <Card span={4}>
+        <Kpi
+          label="Posts per category"
+          value={perCategory === null ? '—' : perCategory}
+          icon={Sigma}
+          tint="slate"
+          foot={
+            categoryCount > 0
+              ? `Across ${categoryCount} ${categoryCount === 1 ? 'category' : 'categories'}`
+              : 'No categories yet'
+          }
+        />
+      </Card>
+    </Bento>
   );
 };
 

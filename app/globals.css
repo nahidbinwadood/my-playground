@@ -65,10 +65,32 @@
   --color-surface: var(--surface);
   --color-line: var(--line);
 
+  /* Admin console palette — shared names resolve against the cherry tokens
+     declared for the admin shell. */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line-2: var(--line-2);
+  --color-signal-strong: var(--signal-strong);
+  --color-signal-wash: var(--signal-wash);
+  --color-signal-line: var(--signal-line);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-ok-ink: var(--ok-ink);
+  --color-crit: var(--crit);
+  --color-crit-wash: var(--crit-wash);
+  --color-crit-ink: var(--crit-ink);
+  --color-stale: var(--stale);
+  --color-stale-wash: var(--stale-wash);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 24px -16px rgb(16 24 40 / 0.12);
 
   /* Collapsible animations */
   --animate-collapsible-down: collapsible-down 200ms ease-out;
@@ -165,6 +187,12 @@
   --fail-ink: oklch(0.501 0.181 26.8);
   --iris-ink: oklch(0.452 0.18 267.1);
 
+  /* Success vocabulary is separate from the accent. Public pages resolve it to
+     the same green as --signal; the admin theme re-points --signal at cherry. */
+  --ok: var(--signal);
+  --ok-wash: oklch(0.965 0.035 156);
+  --ok-ink: var(--signal-ink);
+
   /* Activity heatmap ramp: empty → most. */
   --heat-0: oklch(0.942 0.007 106.5);
   --heat-1: oklch(0.934 0.087 118.5);
@@ -228,6 +256,10 @@
   --fail-ink: oklch(0.781 0.112 19.9);
   --iris-ink: oklch(0.779 0.112 271.3);
 
+  --ok: var(--signal);
+  --ok-wash: oklch(0.27 0.045 156);
+  --ok-ink: var(--signal-ink);
+
   --heat-0: oklch(0.239 0.014 267);
   --heat-1: oklch(0.385 0.069 125.2);
   --heat-2: oklch(0.589 0.128 126);
@@ -248,6 +280,115 @@
   --sidebar-accent-foreground: oklch(0.925 0.007 88.6);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
+}
+
+/* Admin console: a light cherry study desk scoped to /admin. The public site
+   keeps the dark-first Night Studio theme. The scope hangs off the admin shell
+   in the markup (not a client-side attribute) so the light palette is already
+   in the first server-painted frame — no dark flash before hydration. Because
+   the variables land on <html>, Radix portals (dialogs, dropdowns, sheets)
+   inherit the same palette. */
+html:has([data-sidebar-shell]) {
+  color-scheme: light;
+  background: var(--paper);
+  --paper: #faf7f9;
+  --paper-2: #f4eef2;
+  --ink: #1b1220;
+  --ink-2: #4a3f50;
+  --ink-3: #736878;
+  --line-2: #e2d8e1;
+  --signal: #e3164b;
+  --signal-strong: #c6103f;
+  --signal-wash: #fff1f4;
+  --signal-line: #ffd2dc;
+  --ok: #12b76a;
+  --ok-wash: #ecfdf3;
+  --ok-ink: #067647;
+  --crit: #f04438;
+  --crit-wash: #fff1f0;
+  --crit-ink: #b42318;
+  --stale: #f79009;
+  --stale-wash: #fffaeb;
+
+  --background: var(--paper);
+  --surface: var(--card);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--signal-strong);
+  --primary-foreground: #ffffff;
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--paper-2);
+  --accent-foreground: var(--ink);
+  --destructive: #d92d20;
+  --border: var(--line);
+  --line: #f0e9ef;
+  --input: var(--line-2);
+  --ring: var(--signal);
+  --brand: var(--signal);
+  --brand-ink: #9c0c32;
+  --signal-foreground: #ffffff;
+  --signal-ink: #9c0c32;
+  --warn: var(--stale);
+  --warn-ink: #b54708;
+  --fail: var(--crit);
+  --fail-ink: var(--crit-ink);
+  --iris: #7a5af8;
+  --iris-ink: #5b36e0;
+
+  --heat-0: #f4eef2;
+  --heat-1: #ffd2dc;
+  --heat-2: #ff9ab0;
+  --heat-3: #f0577d;
+  --heat-4: #c6103f;
+
+  --chart-1: var(--iris);
+  --chart-2: var(--brand-ink);
+  --chart-3: var(--warn);
+  --chart-4: var(--fail);
+  --chart-5: var(--signal);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink-2);
+  --sidebar-primary: var(--signal-strong);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--signal-wash);
+  --sidebar-accent-foreground: var(--brand-ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--signal);
+}
+
+html:has([data-sidebar-shell]),
+html:has([data-sidebar-shell]) body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html:has([data-sidebar-shell]) body {
+  --font-sans-src: var(--font-admin-sans);
+  --font-display-src: var(--font-admin-sans);
+  --font-mono-src: var(--font-admin-mono);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-admin-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html:has([data-sidebar-shell]) :is(h1, h2, h3, h4, .font-display, .font-heading) {
+  font-family: var(--font-admin-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html:has([data-sidebar-shell]) ::placeholder {
+  color: var(--ink-3);
+}
+
+html:has([data-sidebar-shell]) ::selection {
+  background: var(--signal-wash);
+  color: var(--brand-ink);
 }
 
 @layer base {
@@ -323,6 +464,100 @@
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
+}
+
+/* The admin shell sets data-sidebar-shell on its root, so this locks the window
+   from the first paint (no waiting for the client-side admin theme attribute).
+   <main id="main"> is then the single vertical scroller and no page can paint a
+   second scrollbar beside it. */
+html:has([data-sidebar-shell]),
+html:has([data-sidebar-shell]) body {
+  height: 100%;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+/* Admin shell + 12-column bento. `admin-main` is the only vertical scroller and
+   it spans the whole area beside the rail: full width, no centred max-width
+   column. Its padding comes from the layout's utilities, not from here. */
+.admin-main {
+  width: 100%;
+  min-width: 0;
+  container: admin-main / inline-size;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+.admin-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.admin-main::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 3px solid var(--paper);
+  border-radius: 999px;
+}
+
+.admin-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bento > [data-span='2'] {
+  grid-column: span 2;
+}
+.bento > [data-span='3'] {
+  grid-column: span 3;
+}
+.bento > [data-span='4'] {
+  grid-column: span 4;
+}
+.bento > [data-span='6'] {
+  grid-column: span 6;
+}
+.bento > [data-span='8'] {
+  grid-column: span 8;
+}
+.bento > [data-span='12'] {
+  grid-column: span 12;
+}
+
+@container admin-main (max-width: 1100px) {
+  .bento > [data-span='2'] {
+    grid-column: span 4;
+  }
+  .bento > [data-medium='6'] {
+    grid-column: span 6;
+  }
+  .bento > [data-medium='12'] {
+    grid-column: span 12;
+  }
+}
+
+@container admin-main (max-width: 900px) {
+  .bento > [data-span='3']:not([data-medium]) {
+    grid-column: span 6;
+  }
+  .bento > :is([data-span='4'], [data-span='8']):not([data-medium]) {
+    grid-column: span 12;
+  }
+}
+
+@container admin-main (max-width: 640px) {
+  .bento {
+    gap: 12px;
+  }
+  .bento > [data-span] {
+    grid-column: span 12;
+  }
+  .bento > :is([data-span='2'], [data-span='3']):not([data-medium]) {
+    grid-column: span 6;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

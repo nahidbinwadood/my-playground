@@ -1,7 +1,9 @@
 'use client';
 
+import { ArrowLeft, ChevronDown, LayoutDashboard } from 'lucide-react';
+import Link from 'next/link';
+
 import { useAuthContext } from '@/providers/auth-provider';
-import { Settings, User } from 'lucide-react';
 import LogoutButton from '../common/logoutButton';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import {
@@ -12,12 +14,11 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 
-// Build initials from a name, e.g. "Nahid Wadood" -> "NW". Falls back to "A".
 const getInitials = (name?: string) =>
   name
     ? name
         .split(' ')
-        .map((n) => n[0])
+        .map((part) => part[0])
         .join('')
         .slice(0, 2)
         .toUpperCase()
@@ -34,43 +35,73 @@ const ProfileMenu = () => {
         <button
           type="button"
           aria-label={`Account menu for ${name}`}
-          className="group rounded-md"
+          className="flex h-10 items-center gap-2.5 rounded-[10px] px-1.5 text-left transition-colors hover:bg-paper-2 focus-visible:bg-paper-2"
         >
-          <Avatar className="size-9 rounded-md bg-muted transition-colors">
-            <AvatarFallback className="rounded-md bg-surface font-mono text-xs font-medium tracking-tight text-foreground">
+          <Avatar className="size-8 shrink-0 rounded-full">
+            <AvatarFallback className="bg-signal-wash text-xs font-semibold text-brand-ink">
               {getInitials(user?.name)}
             </AvatarFallback>
           </Avatar>
+
+          <span className="hidden min-w-0 leading-tight xl:block">
+            <span className="block max-w-40 truncate text-[13px] font-semibold text-ink">
+              {name}
+            </span>
+            {email ? (
+              <span className="block max-w-40 truncate text-[11.5px] text-ink-3">
+                {email}
+              </span>
+            ) : null}
+          </span>
+
+          <span className="hidden rounded-full border border-signal-line bg-signal-wash px-2 py-0.5 text-[10.5px] font-semibold text-brand-ink sm:inline">
+            Admin
+          </span>
+
+          <ChevronDown
+            aria-hidden="true"
+            className="hidden size-3.5 shrink-0 text-ink-3 sm:block"
+          />
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" sideOffset={8} className="w-60">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className="w-64 rounded-xl border-line bg-card p-1.5 shadow-card"
+      >
         <div className="flex items-center gap-2.5 px-2 py-2">
-          <Avatar className="size-8 shrink-0 rounded-md bg-muted">
-            <AvatarFallback className="rounded-md bg-surface font-mono text-[0.6875rem] font-medium tracking-tight text-foreground">
+          <Avatar className="size-9 shrink-0 rounded-full">
+            <AvatarFallback className="bg-signal-wash text-xs font-semibold text-brand-ink">
               {getInitials(user?.name)}
             </AvatarFallback>
           </Avatar>
-          <div className="grid min-w-0 gap-1">
-            <p className="truncate text-sm leading-none font-medium">{name}</p>
-            {email && (
-              <p className="truncate font-mono text-[0.6875rem] leading-none text-muted-foreground">
-                {email}
-              </p>
-            )}
+          <div className="grid min-w-0 gap-0.5">
+            <p className="truncate text-sm font-semibold text-ink">{name}</p>
+            {email ? (
+              <p className="truncate text-[11.5px] text-ink-3">{email}</p>
+            ) : null}
           </div>
         </div>
 
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="font-mono text-xs tracking-tight">
-          <User aria-hidden="true" className="size-4" />
-          <span>Profile</span>
+        <DropdownMenuSeparator className="bg-line" />
+
+        <DropdownMenuItem asChild className="rounded-lg text-[13px] text-ink-2 focus:bg-paper-2 focus:text-ink">
+          <Link href="/admin/dashboard">
+            <LayoutDashboard aria-hidden="true" className="size-4 text-ink-3" />
+            <span>Dashboard</span>
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem className="font-mono text-xs tracking-tight">
-          <Settings aria-hidden="true" className="size-4" />
-          <span>Settings</span>
+
+        <DropdownMenuItem asChild className="rounded-lg text-[13px] text-ink-2 focus:bg-paper-2 focus:text-ink">
+          <Link href="/">
+            <ArrowLeft aria-hidden="true" className="size-4 text-ink-3" />
+            <span>Back to site</span>
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
+
+        <DropdownMenuSeparator className="bg-line" />
+
         <LogoutButton />
       </DropdownMenuContent>
     </DropdownMenu>

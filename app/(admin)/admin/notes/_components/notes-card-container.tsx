@@ -102,7 +102,7 @@ const NoteCard = ({
   onToggleStatus: (note: INote) => void;
   toggling: boolean;
 }) => (
-  <article className="flex flex-col gap-3 rounded-[14px] bg-surface p-5 transition-colors hover:bg-muted/60">
+  <article className="flex flex-col gap-3 rounded-[18px] border border-line bg-card p-4 shadow-card transition-[border-color,box-shadow] hover:border-line-2">
     <header className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <CategoryLabel category={category} />
@@ -113,7 +113,7 @@ const NoteCard = ({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="-mr-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
+            className="-mr-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-paper-2 hover:text-ink"
             aria-label={`Actions for ${note.title}`}
           >
             <Ellipsis className="size-4" aria-hidden="true" />
@@ -152,35 +152,35 @@ const NoteCard = ({
     </header>
 
     <div className="min-w-0 space-y-1">
-      <h3 className="text-base leading-snug font-semibold tracking-tight text-balance">
+      <h3 className="text-[14px] leading-snug font-semibold tracking-[-0.01em] text-balance text-ink">
         <button
           type="button"
           onClick={() => onView(note)}
-          className="rounded-sm text-left underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="rounded-sm text-left transition-colors hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {note.title}
         </button>
       </h3>
 
       {!note.blog ? (
-        <p className="text-xs text-muted-foreground">standalone entry</p>
+        <p className="text-[11.5px] text-ink-3">standalone entry</p>
       ) : blogTitle ? (
-        <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+        <p className="flex min-w-0 items-center gap-1 text-[11.5px] text-ink-3">
           <CornerDownRight className="size-3 shrink-0" aria-hidden="true" />
           <span className="truncate">{blogTitle}</span>
         </p>
       ) : blogMissing ? (
         // the blog was deleted after the note was linked to it
-        <p className="text-xs text-warn-ink">attached blog was deleted</p>
+        <p className="text-[11.5px] text-warn-ink">attached blog was deleted</p>
       ) : null}
     </div>
 
     {note.description ? (
-      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+      <p className="line-clamp-3 text-[12.5px] leading-relaxed text-ink-3">
         {note.description}
       </p>
     ) : note.content ? (
-      <p className="line-clamp-3 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground/80">
+      <p className="line-clamp-3 text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink-3">
         {note.content}
       </p>
     ) : null}
@@ -188,7 +188,7 @@ const NoteCard = ({
     <footer className="mt-auto flex items-center justify-between gap-3 pt-3">
       <time
         dateTime={note.createdAt}
-        className="font-mono text-xs tabular-nums text-muted-foreground"
+        className="text-[11.5px] tabular-nums text-ink-3"
       >
         {formatNoteDate(note.createdAt)}
       </time>
@@ -198,7 +198,7 @@ const NoteCard = ({
         variant="ghost"
         size="sm"
         onClick={() => onView(note)}
-        className="h-7 gap-1.5 rounded-md px-2.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="h-7 gap-1.5 rounded-lg px-2.5 text-xs text-ink-3 transition-colors hover:bg-paper-2 hover:text-ink"
       >
         <Eye className="size-3.5" aria-hidden="true" />
         <span>View</span>
@@ -323,8 +323,8 @@ const NotesCardContainer = ({
             isPending && 'pointer-events-none opacity-60'
           )}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="label-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-card px-3.5 py-2.5 shadow-card">
+            <p className="text-xs text-ink-3">
               {filter === 'all'
                 ? `${ordered.length} ${ordered.length === 1 ? 'note' : 'notes'}`
                 : `${ordered.length} of ${notes.length} ${
@@ -332,7 +332,7 @@ const NotesCardContainer = ({
                   }`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="label-mono">Status</span>
+              <span className="text-xs text-ink-3">Status</span>
               <Select
                 value={filter}
                 onValueChange={(value) => setFilter(value as TFilterKey)}
@@ -349,7 +349,7 @@ const NotesCardContainer = ({
                 </SelectContent>
               </Select>
 
-              <span className="label-mono">Sort</span>
+              <span className="text-xs text-ink-3">Sort</span>
               <Select
                 value={sort}
                 onValueChange={(value) => setSort(value as TSortKey)}
@@ -369,11 +369,11 @@ const NotesCardContainer = ({
           </div>
 
           {ordered.length === 0 ? (
-            <div className="rounded-[14px] bg-surface px-6 py-14 text-center">
-              <p className="text-base font-semibold tracking-tight">
+            <div className="rounded-[18px] border border-line bg-card px-6 py-14 text-center shadow-card">
+              <p className="text-base font-semibold tracking-[-0.01em] text-ink">
                 No notes match this filter.
               </p>
-              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-3">
                 {filter === 'COMPLETE'
                   ? 'Nothing is marked complete yet. Mark a note complete and it appears on the public homepage.'
                   : 'Every note is marked complete. Switch the filter above to see the rest.'}
@@ -410,30 +410,26 @@ const NotesCardContainer = ({
           )}
         </div>
       ) : (
-        <div className="rounded-[14px] bg-surface">
-          <div className="flex flex-col items-center gap-4 px-5 py-16 text-center sm:px-8">
-            <span
-              aria-hidden="true"
-              className="flex h-11 w-11 items-center justify-center rounded-md bg-muted text-muted-foreground"
-            >
-              <NotebookPen className="h-5 w-5" />
-            </span>
-            <div className="space-y-1.5">
-              <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                No notes yet
-              </h2>
-              <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Nothing has been written here. Every takeaway you log lands in
-                this feed, and the first one starts the streak.
-              </p>
-            </div>
-            <Button variant="outline" asChild>
-              <Link href="/admin/notes/create-note">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Log a note
-              </Link>
-            </Button>
-          </div>
+        <div className="rounded-[18px] border border-line bg-card px-5 py-16 text-center shadow-card sm:px-8">
+          <span
+            aria-hidden="true"
+            className="mx-auto flex size-11 items-center justify-center rounded-xl bg-signal-wash text-brand-ink"
+          >
+            <NotebookPen className="h-5 w-5" />
+          </span>
+          <h2 className="mt-4 text-lg font-semibold tracking-[-0.01em] text-ink">
+            No notes yet
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-3">
+            Nothing has been written here. Every takeaway you log lands in this
+            feed, and the first one starts the streak.
+          </p>
+          <Button variant="outline" asChild className="mt-5">
+            <Link href="/admin/notes/create-note">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Log a note
+            </Link>
+          </Button>
         </div>
       )}
 
@@ -478,7 +474,7 @@ const NotesCardContainer = ({
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isPending}
-              className="bg-fail text-background hover:bg-fail/90"
+              className="bg-fail text-white hover:bg-fail/90"
             >
               {isPending ? (
                 <span className="flex items-center gap-2">

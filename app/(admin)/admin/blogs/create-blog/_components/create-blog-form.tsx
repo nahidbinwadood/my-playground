@@ -36,16 +36,16 @@ const Panel = ({
 }) => (
   <section
     className={cn(
-      'overflow-hidden rounded-[14px] bg-surface',
+      'overflow-hidden rounded-[18px] border border-line bg-card shadow-card',
       className
     )}
   >
-    <div className="flex items-center justify-between gap-3 bg-muted/40 px-4 py-2.5">
-      <h2 className="font-mono text-[0.6875rem] font-medium text-foreground">
+    <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+      <h2 className="text-[14px] font-semibold text-ink">
         {label}
       </h2>
       {hint ? (
-        <span className="font-mono text-[0.6875rem] text-muted-foreground">
+        <span className="text-[12px] text-ink-3">
           {hint}
         </span>
       ) : null}

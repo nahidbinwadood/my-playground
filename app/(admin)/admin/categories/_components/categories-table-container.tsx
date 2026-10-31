@@ -122,7 +122,7 @@ const CategoriesTableContainer = ({
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isPending}
-              className="bg-fail text-background hover:bg-fail/90"
+              className="bg-fail text-white hover:bg-fail/90"
             >
               {isPending ? (
                 <span className="flex items-center gap-2">

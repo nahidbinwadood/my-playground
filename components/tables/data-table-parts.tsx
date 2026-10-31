@@ -17,7 +17,7 @@ export function DataTableHeader<TData>({
   enableRowOrdering: boolean;
 }) {
   return (
-    <TableHeader className="bg-muted/50 [&_tr]:border-b-0">
+    <TableHeader className="bg-paper-2/70 [&_tr]:border-b-0">
       {table.getHeaderGroups().map((headerGroup) => (
         <TableRow
           key={headerGroup.id}
@@ -73,8 +73,6 @@ export function DataTableSkeletonRows({
       {Array.from({ length: columnCount }).map((__, colIndex) => (
         <TableCell key={colIndex} className={CELL_CLASS}>
           {colIndex === 0 ? (
-            <Skeleton className="h-4 w-4 rounded-sm" />
-          ) : colIndex === 1 ? (
             <div className="space-y-2">
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-3 w-28" />

@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import { ICategory, INote } from '@/types';
+import { useDebouncedValue } from '@/hooks/use-debounce';
 
 export type NoteSortOrder = 'newest' | 'oldest';
 
 export function useNoteFilters(notes: INote[], categories: ICategory[]) {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 200);
   const [sortOrder, setSortOrder] = useState<NoteSortOrder>('newest');
 
   // Active categories that actually have complete notes
@@ -27,7 +29,7 @@ export function useNoteFilters(notes: INote[], categories: ICategory[]) {
     const list = notes.filter((note) => {
       const matchesCategory =
         selectedCategory === 'ALL' || note.category === selectedCategory;
-      const query = searchQuery.trim().toLowerCase();
+      const query = debouncedSearchQuery.trim().toLowerCase();
       const matchesSearch =
         !query ||
         note.title.toLowerCase().includes(query) ||
@@ -41,10 +43,10 @@ export function useNoteFilters(notes: INote[], categories: ICategory[]) {
       const timeB = new Date(b.createdAt).getTime();
       return sortOrder === 'newest' ? timeB - timeA : timeA - timeB;
     });
-  }, [notes, selectedCategory, searchQuery, sortOrder]);
+  }, [notes, selectedCategory, debouncedSearchQuery, sortOrder]);
 
   // Lead / featured note (when viewing All without search query)
-  const isDefaultView = selectedCategory === 'ALL' && !searchQuery.trim();
+  const isDefaultView = selectedCategory === 'ALL' && !debouncedSearchQuery.trim();
   const spotlightNote =
     isDefaultView && filteredNotes.length > 0 ? filteredNotes[0] : null;
   const standardNotes =

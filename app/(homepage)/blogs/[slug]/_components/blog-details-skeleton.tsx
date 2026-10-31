@@ -12,13 +12,13 @@ const BlogDetailsSkeleton = () => {
     <div
       role="status"
       aria-busy="true"
-      className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28"
+      className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20"
     >
       <span className="sr-only">Loading article</span>
 
       <div
         aria-hidden="true"
-        className="pointer-events-none mx-auto w-full max-w-[68ch]"
+        className="pointer-events-none w-full"
       >
         {/* Meta row */}
         <div className="flex flex-wrap items-center gap-2">
@@ -45,20 +45,26 @@ const BlogDetailsSkeleton = () => {
 
         {/* Hairline rule */}
         <div className="mt-8 h-px w-full bg-line" />
+      </div>
 
-        {/* Hero image */}
-        <Skeleton className="mt-8 aspect-[16/9] w-full rounded-lg" />
+      {/* Hero image — breaks out to the container width, like the live page */}
+      <Skeleton
+        aria-hidden="true"
+        className="pointer-events-none mt-10 aspect-video w-full rounded-lg"
+      />
 
-        {/* Article body */}
-        <div className="mt-12 space-y-8">
-          {PARAGRAPHS.map((lines, block) => (
-            <div key={block} className="space-y-3">
-              {lines.map((width, line) => (
-                <Skeleton key={line} className={`h-4 ${width}`} />
-              ))}
-            </div>
-          ))}
-        </div>
+      {/* Article body */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mt-12 w-full space-y-8"
+      >
+        {PARAGRAPHS.map((lines, block) => (
+          <div key={block} className="space-y-3">
+            {lines.map((width, line) => (
+              <Skeleton key={line} className={`h-4 ${width}`} />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );

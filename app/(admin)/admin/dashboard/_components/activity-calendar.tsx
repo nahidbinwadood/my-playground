@@ -37,9 +37,9 @@ const Cell = ({
     <div
       title={`${count} ${count === 1 ? 'note' : 'notes'} · ${weekdayOfKey(day)} ${day}`}
       className={cn(
-        'aspect-square w-full rounded-[3px] transition-all duration-150 hover:scale-125 hover:z-10',
+        'aspect-square w-full rounded-[3px] transition-all duration-150 hover:z-10 hover:scale-125',
         LEVEL_CLASS[levelOf(count)],
-        isToday && 'outline-1 outline-offset-1 outline-foreground/40 ring-1 ring-brand'
+        isToday && 'ring-2 ring-signal outline-1 outline-offset-1 outline-card'
       )}
     />
   );
@@ -75,9 +75,9 @@ const ActivityCalendar = ({ activity }: { activity: TActivity }) => {
   const today = columns[columns.length - 1]?.find((cell) => !cell.future);
 
   return (
-    <div className="flex h-full flex-col justify-between p-4 sm:p-5">
-      <div className="w-full min-w-0 overflow-x-auto hide-scrollbar my-auto p-1.5 sm:p-2">
-        <div className="flex w-full min-w-[480px] gap-2.5 sm:gap-3">
+    <div className="flex h-full flex-col justify-between">
+      <div className="my-auto w-full min-w-0 overflow-x-auto p-1 hide-scrollbar">
+        <div className="flex w-full min-w-[500px] gap-2.5 sm:gap-3">
           {/* Weekday gutter */}
           <div
             aria-hidden="true"
@@ -131,8 +131,8 @@ const ActivityCalendar = ({ activity }: { activity: TActivity }) => {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line/30 pt-3">
-        <p className="font-mono text-xs tabular-nums text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3">
+        <p className="text-xs tabular-nums text-ink-3">
           last {columns.length} weeks · today outlined
         </p>
         <Legend />

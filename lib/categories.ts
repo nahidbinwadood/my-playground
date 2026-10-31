@@ -6,7 +6,7 @@ export const CATEGORY_TONES = ['iris', 'signal', 'warn'] as const;
 // Chip: tinted fill, readable ink, no border.
 export const CATEGORY_TONE_CLASS: Record<TCategoryTone, string> = {
   iris: 'bg-iris/12 text-iris-ink',
-  signal: 'bg-signal/12 text-signal-ink',
+  signal: 'bg-ok/12 text-ok-ink',
   warn: 'bg-warn/15 text-warn-ink',
 };
 
@@ -15,7 +15,7 @@ export const CATEGORY_FALLBACK_CLASS = 'bg-muted text-muted-foreground';
 // Solid fills for bars and legend swatches.
 export const CATEGORY_TONE_FILL: Record<TCategoryTone, string> = {
   iris: 'bg-iris',
-  signal: 'bg-signal',
+  signal: 'bg-ok',
   warn: 'bg-warn',
 };
 
