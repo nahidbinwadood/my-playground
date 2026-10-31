@@ -1,161 +1,138 @@
 'use client';
 
-import { INavItem, navItems } from '@/lib/nav-items';
-import { useAuthContext } from '@/providers/auth-provider';
-import { ChevronsUpDown, Settings, User } from 'lucide-react';
+import { BookOpen, LogOut, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import LogoutButton from '../common/logoutButton';
-import Wordmark from '../common/wordmark';
-import { Avatar, AvatarFallback } from '../ui/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from '../ui/sidebar';
+import { useState } from 'react';
 
-// Build initials from a name, e.g. "Nahid Wadood" -> "NW". Falls back to "A".
-const getInitials = (name?: string) =>
-  name
-    ? name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-    : 'A';
+import { useLogout } from '@/components/common/logoutButton';
+import { navGroups } from '@/lib/nav-items';
+import { cn } from '@/lib/utils';
 
-const AppSidebar = () => {
+const AppSidebar = ({
+  onNavigate,
+  onClose,
+}: {
+  onNavigate?: () => void;
+  onClose?: () => void;
+}) => {
   const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
-  const { user } = useAuthContext();
+  const logout = useLogout();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   return (
-    <Sidebar collapsible="icon" variant="inset">
-      {/* Wordmark, same as the public header. Collapsed state keeps the lime
-          square and drops the text, so the rail stays 4rem wide. */}
-      <SidebarHeader className="h-14 shrink-0 flex-row items-center overflow-hidden px-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-        <Link href="/" aria-label="playground home" className="rounded-md">
-          <Wordmark textClassName="whitespace-nowrap group-data-[collapsible=icon]:hidden" />
+    <div className="flex h-full min-h-0 flex-col bg-card text-ink">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-[18px]">
+        <Link
+          href="/admin/dashboard"
+          onClick={onNavigate}
+          className="flex min-w-0 items-center gap-2.5 rounded-md"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-7 shrink-0 place-items-center rounded-lg bg-signal text-signal-foreground"
+          >
+            <BookOpen className="size-4" strokeWidth={2.2} />
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-[15px] font-bold tracking-[-0.02em] text-ink">
+              playground
+            </span>
+            <span className="block text-[11.5px] font-medium text-ink-3">
+              Console
+            </span>
+          </span>
         </Link>
-      </SidebarHeader>
 
-      {/* Nav — driven by lib/nav-items.ts */}
-      <SidebarContent>
-        <SidebarGroup className="px-2 py-3">
-          <SidebarGroupLabel className="eyebrow mb-1 h-6 px-2">
-            Journal
-          </SidebarGroupLabel>
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-card text-ink-2 transition-colors hover:border-line-2 hover:bg-paper-2 hover:text-ink"
+          >
+            <X aria-hidden="true" className="size-[18px]" />
+          </button>
+        ) : null}
+      </div>
 
-          <SidebarMenu className="gap-0.5">
-            {navItems?.map((item: INavItem) => {
-              const Icon = item?.icon;
-              const isActive = pathname.startsWith(item.href);
+      <nav
+        aria-label="Admin"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
+      >
+        {navGroups.map((group, groupIndex) => (
+          <div
+            key={group.title ?? `group-${groupIndex}`}
+            className="flex flex-col gap-0.5"
+          >
+            {group.title ? (
+              <div className="px-2.5 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+                {group.title}
+              </div>
+            ) : null}
+
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === '/admin/dashboard'
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+
               return (
-                <SidebarMenuItem
-                  key={item?.href}
-                  className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'group relative flex items-center gap-[11px] rounded-[10px] px-2.5 py-2 text-[13.5px] font-medium text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink',
+                    isActive &&
+                      'bg-signal-wash font-semibold text-brand-ink hover:bg-signal-wash hover:text-brand-ink'
+                  )}
                 >
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive}
-                    tooltip={item?.title}
-                    className="h-10 gap-2.5 rounded-[10px] px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground data-[active=true]:bg-muted data-[active=true]:font-medium data-[active=true]:text-foreground"
-                  >
-                    <Link
-                      href={item?.href}
-                      onClick={() => isMobile && setOpenMobile(false)}
-                    >
-                      <Icon
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-muted-foreground"
-                      />
-                      <span className="group-data-[collapsible=icon]:hidden">
-                        {item?.title}
-                      </span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-[3px] bg-signal"
+                    />
+                  ) : null}
+                  <Icon
+                    aria-hidden="true"
+                    className={cn(
+                      'size-[18px] shrink-0 transition-colors',
+                      isActive ? 'text-brand-ink' : 'text-ink-3 group-hover:text-ink-2'
+                    )}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                </Link>
               );
             })}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
+          </div>
+        ))}
+      </nav>
 
-      {/* Signed-in account */}
-      <SidebarFooter className="p-2">
-        <SidebarMenu>
-          <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="h-12 gap-2.5 rounded-md px-2 hover:bg-accent data-[state=open]:bg-accent"
-                >
-                  <Avatar className="size-8 shrink-0 rounded-md bg-muted">
-                    <AvatarFallback className="rounded-md bg-surface font-mono text-[0.6875rem] font-medium tracking-tight text-foreground">
-                      {getInitials(user?.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate text-[0.8125rem] font-medium">
-                      {user?.name || 'Admin'}
-                    </span>
-                    <span className="truncate font-mono text-[0.6875rem] text-muted-foreground">
-                      {user?.email || 'Not signed in'}
-                    </span>
-                  </div>
-                  <ChevronsUpDown
-                    aria-hidden="true"
-                    className="ml-auto size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
-                  />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                side={isMobile ? 'bottom' : 'right'}
-                align="end"
-                sideOffset={4}
-              >
-                <div className="grid gap-1 px-2 py-1.5">
-                  <p className="truncate text-sm leading-none font-medium">
-                    {user?.name || 'Admin'}
-                  </p>
-                  <p className="truncate font-mono text-[0.6875rem] leading-none text-muted-foreground">
-                    {user?.email || 'Not signed in'}
-                  </p>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="font-mono text-xs tracking-tight">
-                  <User aria-hidden="true" className="size-4" />
-                  <span>Profile</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="font-mono text-xs tracking-tight">
-                  <Settings aria-hidden="true" className="size-4" />
-                  <span>Settings</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <LogoutButton />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+      <div className="shrink-0 border-t border-line p-3">
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          aria-label="Log out of the admin console"
+          className="flex h-[42px] w-full items-center gap-[11px] rounded-[10px] border border-line bg-card px-3 text-left text-[13.5px] font-semibold text-crit-ink transition-colors hover:border-crit/30 hover:bg-crit-wash disabled:cursor-wait disabled:opacity-70"
+        >
+          <LogOut aria-hidden="true" className="size-[18px] shrink-0" />
+          {loggingOut ? 'Logging out…' : 'Log out'}
+        </button>
+      </div>
+    </div>
   );
 };
 

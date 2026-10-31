@@ -30,13 +30,13 @@ const Panel = ({
   hint?: string;
   children: ReactNode;
 }) => (
-  <section className="overflow-hidden rounded-[14px] bg-surface">
-    <div className="flex items-center justify-between gap-3 bg-muted/50 px-4 py-2.5">
-      <h2 className="font-mono text-[0.6875rem] font-medium text-foreground">
+  <section className="overflow-hidden rounded-[18px] border border-line bg-card shadow-card">
+    <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+      <h2 className="text-[14px] font-semibold text-ink">
         {label}
       </h2>
       {hint ? (
-        <span className="font-mono text-[0.6875rem] text-muted-foreground">
+        <span className="text-[12px] text-ink-3">
           {hint}
         </span>
       ) : null}
@@ -242,7 +242,7 @@ const QuickNoteForm = ({
               />
             </div>
 
-            <footer className="flex flex-col gap-3 bg-muted/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <footer className="flex flex-col gap-3 border-t border-line bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               {errorCount > 0 ? (
                 <p
                   role="status"

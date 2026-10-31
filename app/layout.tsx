@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, DM_Mono, Hanken_Grotesk } from 'next/font/google';
+import {
+  Bricolage_Grotesque,
+  DM_Mono,
+  Hanken_Grotesk,
+  Inter,
+  JetBrains_Mono,
+} from 'next/font/google';
 import './globals.css';
 import NextTopLoader from 'nextjs-toploader';
 import ThemeProvider from '@/providers/theme-provider';
@@ -26,6 +32,20 @@ const mono = DM_Mono({
   display: 'swap',
 });
 
+// The admin console follows the reference app's type: Inter for every reading
+// voice, JetBrains Mono for machine values. Scoped by the admin shell.
+const adminSans = Inter({
+  subsets: ['latin'],
+  variable: '--font-admin-sans',
+  display: 'swap',
+});
+
+const adminMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-admin-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'DevPlayground — React UI, forms, and notes',
@@ -41,7 +61,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${display.variable} ${sans.variable} ${mono.variable} font-sans antialiased`}
+        className={`${display.variable} ${sans.variable} ${mono.variable} ${adminSans.variable} ${adminMono.variable} font-sans antialiased`}
       >
         <ThemeProvider>
           {/* Route-transition indicator. Pinned to the top of the viewport, above

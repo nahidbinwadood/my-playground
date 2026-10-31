@@ -27,31 +27,31 @@ const BlogCard = ({
             src={blog.coverImage}
             alt={`Cover image for ${blog.title}`}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         </div>
 
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-1 flex-col gap-2 p-3.5">
+          <div className="flex items-center gap-2">
             <CategoryLabel category={category} />
-            <span className="label-mono truncate">
-              {readingMinutes(blog.content)} min read
+            <span className="label-mono text-[0.6875rem] truncate">
+              {readingMinutes(blog.content)} min
             </span>
           </div>
 
-          <h2 className="line-clamp-2 font-sans text-base font-semibold leading-snug">
+          <h2 className="line-clamp-2 font-sans text-sm font-semibold leading-snug">
             {blog.title}
           </h2>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
             {blog.excerpt}
           </p>
 
-          <div className="mt-auto border-t border-line pt-3">
+          <div className="mt-auto border-t border-line pt-1.5">
             <time
               dateTime={blog.createdAt}
-              className="font-mono text-xs tabular-nums text-muted-foreground"
+              className="font-mono text-[0.625rem] tabular-nums text-muted-foreground"
             >
               {formatDate(blog.createdAt)}
             </time>

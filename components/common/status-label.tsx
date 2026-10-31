@@ -13,12 +13,12 @@ import { TNoteStatus } from '@/types';
  */
 const STATUS_CLASS: Record<TNoteStatus, string> = {
   DRAFT: 'bg-warn/15 text-warn-ink',
-  COMPLETE: 'bg-signal/15 text-signal-ink',
+  COMPLETE: 'bg-ok/12 text-ok-ink',
 };
 
 const STATUS_DOT: Record<TNoteStatus, string> = {
   DRAFT: 'bg-warn-ink',
-  COMPLETE: 'bg-signal-ink',
+  COMPLETE: 'bg-ok',
 };
 
 // Sentence case — the design system forbids uppercase letter-spaced labels.

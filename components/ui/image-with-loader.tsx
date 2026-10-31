@@ -3,9 +3,10 @@
 import NextImage, { ImageProps } from 'next/image';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { Loader2Icon } from 'lucide-react';
 
-// next/image wrapper that shows the image blurred + slightly scaled while it
-// loads, then transitions to sharp once loaded. Accepts all next/image props;
+// next/image wrapper that shows a centered spinner while the image loads,
+// then swaps to the sharp image once loaded. Accepts all next/image props;
 // `className` styles the image itself.
 export function ImageWithLoader({
   className,
@@ -16,6 +17,15 @@ export function ImageWithLoader({
 
   return (
     <span className="relative block h-full w-full overflow-hidden bg-muted">
+      {/* Loading spinner — only visible before the image has loaded */}
+      {!loaded && (
+        <span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          aria-label="Loading image"
+        >
+          <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
+        </span>
+      )}
       <NextImage
         sizes={props.fill ? '(max-width: 768px) 100vw, 33vw' : undefined}
         {...props}
@@ -24,9 +34,8 @@ export function ImageWithLoader({
           onLoad?.(e);
         }}
         className={cn(
-          'transition-[filter,transform] duration-700 ease-out',
-          // Blurry + zoomed while loading, sharp once loaded
-          loaded ? 'blur-0 scale-100' : 'scale-105 blur-xl',
+          'transition-opacity duration-300 ease-out',
+          loaded ? 'opacity-100' : 'opacity-0',
           className
         )}
       />

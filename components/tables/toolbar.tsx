@@ -6,15 +6,18 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { ToolbarConfig } from './data-table-types';
+import { useDebouncedCallback } from '@/hooks/use-debounce';
+import { TableQueryChange, ToolbarConfig } from './data-table-types';
 
 export default function Toolbar({
   tabbarClass,
   config,
   onParamsChange,
+  onQueryChange,
 }: {
   config: ToolbarConfig;
   onParamsChange?: (params: URLSearchParams) => void;
+  onQueryChange?: (updates: TableQueryChange) => void;
   tabbarClass?: string;
 }) {
   const router = useRouter();
@@ -60,22 +63,34 @@ export default function Toolbar({
         params.delete('page');
       }
 
+      // The caller owns navigation when it wants to refetch in place; without
+      // this branch the search box would push a route and blow away the table.
+      if (onQueryChange) {
+        onQueryChange(updates);
+        return;
+      }
+
       router.push(`?${params.toString()}`, { scroll: false });
       onParamsChange?.(params);
     },
-    [searchParams, router, onParamsChange]
+    [searchParams, router, onParamsChange, onQueryChange]
   );
+
+  const pushSearch = useDebouncedCallback((value: string) => {
+    const searchKey = config.searchKey || 'search';
+    updateUrlParams({ [searchKey]: value || null });
+  }, 400);
 
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchTerm(value);
-      const searchKey = config.searchKey || 'search';
-      updateUrlParams({ [searchKey]: value || null });
+      pushSearch.run(value);
     },
-    [config.searchKey, updateUrlParams]
+    [pushSearch]
   );
 
   const handleReset = useCallback(() => {
+    pushSearch.cancel();
     setSearchTerm('');
     setActiveFilters({});
 
@@ -108,6 +123,7 @@ export default function Toolbar({
     config.enableDateFilter,
     config.enableRangeDateFilter,
     updateUrlParams,
+    pushSearch,
   ]);
 
   const isFiltered = useMemo(() => {
@@ -206,7 +222,7 @@ export default function Toolbar({
             <Button
               variant="ghost"
               onClick={handleReset}
-              className="h-8 px-2 rounded-full bg-muted/60 hover:bg-muted flex justify-center items-center shrink-0"
+              className="size-10 shrink-0 rounded-full bg-muted/60 p-0 hover:bg-muted"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -265,7 +281,7 @@ export default function Toolbar({
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="h-8 px-2 lg:px-3 rounded-full bg-muted/60 hover:bg-muted flex justify-center items-center"
+            className="size-10 shrink-0 rounded-full bg-muted/60 p-0 hover:bg-muted"
           >
             <X className="h-4 w-4" />
           </Button>

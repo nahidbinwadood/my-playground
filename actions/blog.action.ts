@@ -43,6 +43,51 @@ export const getAllBlogs = async ({
     cache: blogsCache,
   });
 
+// Paginated, searchable, filterable blog listing.
+// Returns the backend envelope: { docs, totalDocs, limit, page, totalPages,
+//   pagingCounter, hasPrevPage, hasNextPage, prevPage, nextPage }
+// Each page fetch is uncached (no-store) so the scroll keeps getting fresh
+// slices; the frontend holds the combined list in state.
+// The query params are sent as URL search params, not headers.
+export const getBlogsPaginated = async ({
+  page = 1,
+  limit = 12,
+  search,
+  category,
+  includeDrafts = false,
+}: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  // admin surfaces read /blogs/all so drafts and every filter still page on
+  // the server; the public list stays published-only
+  includeDrafts?: boolean;
+}) => {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  if (search?.trim()) params.set('search', search.trim());
+  if (category) params.set('category', category);
+
+  return apiFetch<{
+    docs: IBlog[];
+    totalDocs: number;
+    limit: number;
+    page: number;
+    totalPages: number;
+    pagingCounter: number;
+    hasPrevPage: boolean;
+    hasNextPage: boolean;
+    prevPage: number | null;
+    nextPage: number | null;
+  }>(`/blogs${includeDrafts ? '/all' : ''}?${params}`, {
+    method: 'GET',
+    auth: includeDrafts,
+    cache: 'no-store',
+  });
+};
+
 // delete blog==>
 export const deleteBlog = async (id: string) => {
   const data = await apiFetch<never>(`/blogs/${id}`, {

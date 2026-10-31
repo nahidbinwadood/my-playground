@@ -44,6 +44,7 @@ export function DataTable<TData, TValue = unknown>({
   loading = false,
   emptyMessage = 'No results.',
   onParamsChange,
+  onQueryChange,
   tableTitle,
   tableDescription,
   tableHeaderRenderProps,
@@ -55,6 +56,7 @@ export function DataTable<TData, TValue = unknown>({
   href,
   onPaginationChange,
   hideDefaultClassname,
+  enableSorting = true,
 }: FlexibleDataTableProps<TData, TValue>) {
   const dataRef = React.useRef(initialData);
   const paginationDataRef = React.useRef(paginationData);
@@ -133,6 +135,7 @@ export function DataTable<TData, TValue = unknown>({
     },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    enableSorting,
     manualPagination: !!paginationData,
     pageCount,
     autoResetPageIndex: false,
@@ -167,7 +170,7 @@ export function DataTable<TData, TValue = unknown>({
       <Card
         className={cn(
           !hideDefaultClassname &&
-            'gap-0 overflow-hidden rounded-[14px] border-none bg-surface py-0 shadow-none'
+            'gap-0 overflow-hidden rounded-[14px] border border-line-2 bg-surface py-0 shadow-none'
         )}
       >
         <CardContent className="p-3 lg:p-6">
@@ -205,6 +208,7 @@ export function DataTable<TData, TValue = unknown>({
                       <Toolbar
                         config={toolbar}
                         onParamsChange={onParamsChange}
+                        onQueryChange={onQueryChange}
                         tabbarClass="flex-1 min-w-[300px] overflow-hidden"
                       />
                     </div>
@@ -314,6 +318,7 @@ export function DataTable<TData, TValue = unknown>({
                     <Toolbar
                       config={toolbar}
                       onParamsChange={onParamsChange}
+                      onQueryChange={onQueryChange}
                       tabbarClass="flex-1"
                     />
                   )}

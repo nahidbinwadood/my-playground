@@ -1,18 +1,11 @@
+import { Card, CardHead, Kpi, Pill } from '@/components/admin/bento';
 import CategoryLabel from '@/components/common/category-label';
 import { getActivity, getJournalStats } from '@/lib/journal';
 import { ICategory } from '@/types';
+import { CalendarDays, Flame, NotebookPen, Tags } from 'lucide-react';
 import ActivityCalendar from './activity-calendar';
-import {
-  EmptyRegion,
-  LedgerRow,
-  Meta,
-  Unavailable,
-  unknown,
-} from './dashboard-primitives';
+import { EmptyRegion, Unavailable, unknown } from './dashboard-primitives';
 
-// The journal, as one object: the streak is the same fact the calendar
-// draws at day resolution, so they share a panel instead of sitting in
-// two boxes that repeat each other. This is the page's lime moment.
 const JournalPanel = ({
   journal,
   activity,
@@ -34,76 +27,92 @@ const JournalPanel = ({
   completedCount: number;
   draftCount: number;
 }) => (
-  <section className="grid overflow-hidden rounded-[18px] border border-border bg-surface xl:grid-cols-[19rem_minmax(0,1fr)]">
-    <div className="flex flex-col border-b border-line xl:border-b-0 xl:border-r">
-      <div className="bg-brand px-5 py-6 text-primary-foreground">
-        <p className="text-sm font-medium text-primary-foreground/75">
-          Current streak
-        </p>
-        <p className="mt-1 font-display text-[3.25rem] leading-none font-semibold tracking-[-0.035em] tabular-nums">
-          {notesUnavailable ? unknown : `${journal.currentStreak}d`}
-        </p>
-        <p className="mt-2.5 font-mono text-xs text-primary-foreground/75">
-          {notesUnavailable
+  <>
+    {/* KPI 1: Current streak */}
+    <Card span={3} medium={6}>
+      <Kpi
+        label="Current streak"
+        icon={Flame}
+        value={notesUnavailable ? unknown : `${journal.currentStreak}d`}
+        tint="accent"
+        tone={journal.loggedToday ? 'brand' : 'dim'}
+        foot={
+          notesUnavailable
             ? 'notes unavailable'
             : `longest ${journal.longestStreak}d · ${
                 journal.loggedToday ? 'logged today' : 'nothing logged yet'
-              }`}
-        </p>
-      </div>
+              }`
+        }
+      />
+    </Card>
 
-      <dl className="divide-y divide-line">
-        <LedgerRow
-          label="Entries this month"
-          value={notesUnavailable ? unknown : journal.entriesThisMonth}
-          note={notesUnavailable ? undefined : journal.monthLabel}
-        />
-        <LedgerRow
-          label="Topics touched"
-          value={
-            notesUnavailable || categoriesUnavailable
-              ? unknown
-              : `${topicsCovered}/${categoryCount}`
-          }
-        />
-        <LedgerRow
-          label="Current focus"
-          value={
-            focusCategory ? (
-              <CategoryLabel category={focusCategory} />
-            ) : (
-              unknown
-            )
-          }
-          note={
-            focusCategory
-              ? `${journal.focusNotes} ${journal.focusNotes === 1 ? 'note' : 'notes'} · ${journal.focusWindowDays}d`
-              : undefined
-          }
-        />
-        <LedgerRow
-          label="Notes logged"
-          value={notesUnavailable ? unknown : journal.totalNotes}
-          note={
-            notesUnavailable
-              ? undefined
-              : `${completedCount} completed · ${draftCount} draft`
-          }
-        />
-      </dl>
-    </div>
+    {/* KPI 2: Notes logged */}
+    <Card span={3} medium={6}>
+      <Kpi
+        label="Notes logged"
+        icon={NotebookPen}
+        value={notesUnavailable ? unknown : journal.totalNotes}
+        tint="green"
+        tone="ok"
+        foot={
+          notesUnavailable
+            ? 'notes unavailable'
+            : `${completedCount} completed · ${draftCount} draft`
+        }
+      />
+    </Card>
 
-    <div className="flex min-w-0 flex-col">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-        <h2 className="text-sm font-semibold tracking-tight">Activity</h2>
-        {notesUnavailable ? null : (
-          <Meta>
-            {activity.loggedDays} of {activity.elapsedDays} days
-          </Meta>
-        )}
-      </header>
+    {/* KPI 3: Entries this month */}
+    <Card span={3} medium={6}>
+      <Kpi
+        label="Entries this month"
+        icon={CalendarDays}
+        value={notesUnavailable ? unknown : journal.entriesThisMonth}
+        tint="violet"
+        foot={journal.monthLabel}
+      />
+    </Card>
 
-      <div className="flex-1">
+    {/* KPI 4: Topics touched */}
+    <Card span={3} medium={6}>
+      <Kpi
+        label="Topics touched"
+        icon={Tags}
+        value={
+          notesUnavailable || categoriesUnavailable
+            ? unknown
+            : `${topicsCovered} of ${categoryCount}`
+        }
+        tint="amber"
+        foot={
+          focusCategory ? (
+            <span className="flex items-center gap-1.5 truncate">
+              focus: <CategoryLabel category={focusCategory} />
+            </span>
+          ) : (
+            'coverage from notes'
+          )
+        }
+      />
+    </Card>
+
+    {/* Row 2: Activity calendar */}
+    <Card span={8} medium={12} className="min-h-[320px]">
+      <CardHead
+        icon={CalendarDays}
+        tint="violet"
+        title="Activity"
+        subtitle="A day lights up when a note is logged"
+        end={
+          notesUnavailable ? undefined : (
+            <Pill tone="cherry" dot={false}>
+              {activity.loggedDays} of {activity.elapsedDays} days
+            </Pill>
+          )
+        }
+      />
+
+      <div className="flex flex-1 flex-col">
         {notesUnavailable ? (
           <Unavailable what="notes" />
         ) : journal.totalNotes > 0 ? (
@@ -117,8 +126,8 @@ const JournalPanel = ({
           />
         )}
       </div>
-    </div>
-  </section>
+    </Card>
+  </>
 );
 
 export default JournalPanel;

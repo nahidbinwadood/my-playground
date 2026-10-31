@@ -28,46 +28,41 @@ const NotesListMainWrapper = ({
 }) => {
   const { isRefreshing } = useRefreshContext();
 
-  // An edit or a delete refetches this list; the cards on screen are stale for
-  // that window, so the skeleton stands in for them.
   if (isRefreshing) {
     return <NotesListSkeleton />;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header row: title/breadcrumbs on the left, the one signal action on the right */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <PageHeader
-          title="Notes"
-          subtitle="Every takeaway you have written, bodies included. Notes stay private — nothing here is published."
-          breadcrumbs={[
-            { label: 'Dashboard', href: '/admin/dashboard' },
-            { label: 'Notes' },
-          ]}
-          className="mb-0"
-        />
-        <Button className="shrink-0" asChild>
-          <Link href="/admin/notes/create-note">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Log a note
-          </Link>
-        </Button>
-      </div>
+    <div>
+      <PageHeader
+        title="Notes"
+        subtitle="Every takeaway you have written, bodies included. Drafts stay admin-only; complete notes appear on /notes."
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/admin/dashboard' },
+          { label: 'Notes' },
+        ]}
+        action={
+          <Button asChild>
+            <Link href="/admin/notes/create-note">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Log a note
+            </Link>
+          </Button>
+        }
+      />
 
       {notesUnavailable ? (
-        // A failed fetch must not read as an empty journal — say the data is
-        // missing rather than showing zero rows.
-        <div className="rounded-[14px] bg-surface px-5 py-10 text-center">
-          <p className="text-sm font-medium text-warn-ink">Could not load notes</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+        <div className="rounded-[18px] border border-line bg-card px-5 py-12 text-center shadow-card">
+          <p className="text-sm font-semibold text-warn-ink">
+            Could not load notes
+          </p>
+          <p className="mx-auto mt-1 max-w-md text-[13px] text-ink-3">
             The API did not respond, so this feed is empty because the data is
             missing, not because nothing has been written.
           </p>
         </div>
       ) : (
-        <>
-          {/* Counts derived from the rows below */}
+        <div className="space-y-4">
           <NotesListStats notes={notes} />
 
           <NotesCardContainer
@@ -77,7 +72,7 @@ const NotesListMainWrapper = ({
             blogsUnavailable={blogsUnavailable}
             categoriesUnavailable={categoriesUnavailable}
           />
-        </>
+        </div>
       )}
     </div>
   );

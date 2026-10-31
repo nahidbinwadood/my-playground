@@ -67,11 +67,11 @@ const buildGroups = (notes: INote[]): TTimelineGroup[] => {
 };
 
 const CardHeader = ({ count }: { count: number }) => (
-  <div className="flex items-center justify-between gap-3 bg-muted/40 px-4 py-2.5 sm:px-5">
-    <h2 className="font-mono text-[0.6875rem] font-medium text-foreground">
+  <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <h2 className="text-[14px] font-semibold text-ink">
       Timeline
     </h2>
-    <span className="font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+    <span className="rounded-full border border-line-2 bg-paper-2 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink-3">
       {count} {count === 1 ? 'entry' : 'entries'}
     </span>
   </div>
@@ -112,9 +112,9 @@ const TimelineEntry = ({
   categoryById: Map<string, ICategory>;
 }) => {
   return (
-    <li className="mx-2 my-1 rounded-xl p-3.5 transition-colors hover:bg-muted/40 sm:mx-3 sm:p-4">
+    <li className="mx-2 my-1 rounded-xl p-3.5 transition-colors hover:bg-paper-2 sm:mx-3 sm:p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h4 className="min-w-0 text-sm font-semibold break-words sm:text-base">
+        <h4 className="min-w-0 text-[13.5px] font-semibold text-ink break-words sm:text-sm">
           {note.title}
         </h4>
         {note.createdAt ? (
@@ -128,7 +128,7 @@ const TimelineEntry = ({
       </div>
 
       {note.description ? (
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
           {note.description}
         </p>
       ) : null}
@@ -162,7 +162,7 @@ const NotesTimeline = ({
 
   return (
     <section aria-label="Timeline of logged notes">
-      <div className="overflow-hidden rounded-[14px] bg-surface">
+      <div className="overflow-hidden rounded-[18px] border border-line bg-card shadow-card">
         <CardHeader count={notes.length} />
 
         {unavailable ? (
@@ -186,8 +186,8 @@ const NotesTimeline = ({
             {groups.map((group) => {
               return (
                 <li key={group.key}>
-                  <div className="bg-muted/20 px-4 py-2 sm:px-5">
-                    <h3 className="font-mono text-[0.6875rem] font-medium text-muted-foreground tabular-nums">
+                  <div className="border-b border-line bg-paper/60 px-4 py-2 sm:px-5">
+                    <h3 className="font-mono text-[0.6875rem] font-medium text-ink-3 tabular-nums">
                       {group.label}
                       <span className="ml-2 text-foreground/60 tabular-nums">
                         {group.entries.length}

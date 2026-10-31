@@ -1,3 +1,4 @@
+import { Bento } from '@/components/admin/bento';
 import { DraftsPanel, RecentPostsPanel } from './blog-panels';
 import { deriveDashboardStats, loadDashboardSources } from './dashboard-data';
 import DashboardHeader from './dashboard-header';
@@ -13,28 +14,25 @@ const AdminDashboardMainWrapper = async () => {
   const stats = deriveDashboardStats(sources, new Date());
 
   return (
-    <div className="space-y-4">
+    <div>
       <DashboardHeader
         reminder={stats.reminder}
         notesUnavailable={notesUnavailable}
       />
 
-      <JournalPanel
-        journal={stats.journal}
-        activity={stats.activity}
-        notesUnavailable={notesUnavailable}
-        categoriesUnavailable={categoriesUnavailable}
-        topicsCovered={stats.topicsCovered}
-        categoryCount={categories.length}
-        focusCategory={stats.focusCategory}
-        completedCount={stats.completedCount}
-        draftCount={stats.draftCount}
-      />
+      <Bento>
+        <JournalPanel
+          journal={stats.journal}
+          activity={stats.activity}
+          notesUnavailable={notesUnavailable}
+          categoriesUnavailable={categoriesUnavailable}
+          topicsCovered={stats.topicsCovered}
+          categoryCount={categories.length}
+          focusCategory={stats.focusCategory}
+          completedCount={stats.completedCount}
+          draftCount={stats.draftCount}
+        />
 
-      {/* Below the journal the page is a ledger: the narrow column carries the
-          counted views, the wide one the entries themselves, and the two rows
-          keep the same column split so the eye tracks straight down. */}
-      <div className="grid gap-4 xl:grid-cols-3">
         <TopicsPanel
           notesUnavailable={notesUnavailable}
           categoriesUnavailable={categoriesUnavailable}
@@ -52,9 +50,7 @@ const AdminDashboardMainWrapper = async () => {
           blogById={stats.blogById}
           categoryById={stats.categoryById}
         />
-      </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
         <DraftsPanel blogsUnavailable={blogsUnavailable} drafts={stats.drafts} />
 
         <RecentPostsPanel
@@ -64,7 +60,7 @@ const AdminDashboardMainWrapper = async () => {
           recentBlogs={stats.recentBlogs}
           categoryById={stats.categoryById}
         />
-      </div>
+      </Bento>
     </div>
   );
 };

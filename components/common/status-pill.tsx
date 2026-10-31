@@ -39,13 +39,13 @@ const statusTone: Record<string, Tone> = {
 // Tint and hairline come from the fill token; the label comes from its ink
 // variant, which is verified at 4.7:1 or better on exactly these 10% tints.
 const toneClasses: Record<Tone, string> = {
-  signal: 'border-signal/30 bg-signal/10 text-signal-ink',
+  signal: 'border-ok/30 bg-ok/10 text-ok-ink',
   warn: 'border-warn/30 bg-warn/10 text-warn-ink',
   fail: 'border-fail/30 bg-fail/10 text-fail-ink',
 };
 
 const dotClasses: Record<Tone, string> = {
-  signal: 'bg-signal',
+  signal: 'bg-ok',
   warn: 'bg-warn',
   fail: 'bg-fail',
 };

@@ -47,8 +47,8 @@ const BlogDetailsMainWrapper = ({
         className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand"
       />
 
-      <article className="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8 sm:py-20">
-        <div className="mx-auto max-w-[68ch]">
+      <article className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+        <div className="w-full">
           <Link
             href="/blogs"
             className="label-mono inline-flex items-center gap-2 rounded-sm py-1 transition-colors hover:text-foreground"
@@ -116,14 +116,14 @@ const BlogDetailsMainWrapper = ({
               src={blog.coverImage}
               alt={blog.title}
               fill
-              sizes="(max-width: 768px) 100vw, 768px"
+              sizes="(max-width: 1024px) 100vw, 960px"
               className="object-cover"
               priority
             />
           </figure>
         )}
 
-        <div className="markdown-content mx-auto mt-12 max-w-[68ch]">
+        <div className="markdown-content mt-12 w-full">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
@@ -132,7 +132,7 @@ const BlogDetailsMainWrapper = ({
           </ReactMarkdown>
         </div>
 
-        <footer className="mx-auto mt-16 max-w-[68ch] border-t border-line pt-8">
+        <footer className="mt-16 w-full border-t border-line pt-8">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <Link
               href="/blogs"

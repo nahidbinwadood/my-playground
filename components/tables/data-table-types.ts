@@ -78,6 +78,9 @@ export interface ToolbarConfig {
   customFilters?: CustomFilter[];
 }
 
+// A toolbar/filter change expressed as URL param updates. `null` deletes a key.
+export type TableQueryChange = Record<string, string | string[] | null>;
+
 export interface FlexibleDataTableProps<TData, TValue = unknown> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -89,6 +92,10 @@ export interface FlexibleDataTableProps<TData, TValue = unknown> {
   loading?: boolean;
   emptyMessage?: string;
   onParamsChange?: (params: unknown) => void;
+  // When provided, toolbar search/filter/reset changes are handed to the caller
+  // instead of navigating — the caller owns the URL sync and the refetch, which
+  // is what lets a table keep its shell while only its body shows a skeleton.
+  onQueryChange?: (updates: TableQueryChange) => void;
   tableTitle?: string;
   tableDescription?: string;
   tableHeaderRenderProps?: React.ReactNode;
@@ -98,6 +105,9 @@ export interface FlexibleDataTableProps<TData, TValue = unknown> {
   customHeader?: boolean;
   href?: string;
   onPaginationChange?: (pagination: { page: number; pageSize: number }) => void;
+  // Sorting is client-side, so it only reorders the rows on screen. Tables that
+  // page on the server turn it off rather than sorting one page at a time.
+  enableSorting?: boolean;
   hideDefaultClassname?: boolean;
   hidePaginationInModal?: boolean;
 }

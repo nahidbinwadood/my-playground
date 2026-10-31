@@ -1,25 +1,13 @@
-import { cn } from '@/lib/utils';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '../ui/breadcrumb';
-import React from 'react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+
+import { cn } from '@/lib/utils';
 
 interface BreadcrumbItemType {
   label: string;
   href?: string;
 }
 
-/**
- * Page header: mono route trail, display-face title, sans
- * description, and an optional action slot that sits right of the title on
- * desktop and drops below it on mobile. Closed by a hairline rule.
- */
 const PageHeader = ({
   title,
   subtitle,
@@ -33,58 +21,62 @@ const PageHeader = ({
   subtitle: string;
   className?: string;
   breadcrumbs?: BreadcrumbItemType[];
-  /** Short route or section label rendered above the title. */
   eyebrow?: string;
-  /** Buttons or controls for this page. `children` works as an alias. */
   action?: React.ReactNode;
   children?: React.ReactNode;
 }) => {
   const actionSlot = action ?? children;
 
   return (
-    <div className={cn('mb-8 w-full', className)}>
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <Breadcrumb className="mb-4">
-          <BreadcrumbList className="font-mono text-xs">
-            {breadcrumbs.map((item, index) => (
-              <React.Fragment key={index}>
-                {index > 0 && (
-                  <BreadcrumbSeparator className="text-muted-foreground">
-                    /
-                  </BreadcrumbSeparator>
-                )}
-                <BreadcrumbItem>
-                  {item.href ? (
-                    <BreadcrumbLink asChild>
-                      <Link href={item?.href}>{item.label}</Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
-                  )}
-                </BreadcrumbItem>
-              </React.Fragment>
-            ))}
-          </BreadcrumbList>
-        </Breadcrumb>
+    <div
+      className={cn(
+        'mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between',
+        className
       )}
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 flex-1 space-y-2">
-          {eyebrow && <p className="label-mono">{eyebrow}</p>}
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-balance wrap-break-word sm:text-[2rem]">
-            {title}
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {subtitle}
-          </p>
-        </div>
-
-        {actionSlot ? (
-          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end sm:pb-1">
-            {actionSlot}
-          </div>
+    >
+      <div className="min-w-0">
+        {breadcrumbs && breadcrumbs.length > 0 ? (
+          <nav aria-label="Breadcrumb" className="mb-1.5">
+            <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-ink-3">
+              {breadcrumbs.map((item, index) => (
+                <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
+                  {index > 0 ? (
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-ink-3/60"
+                    />
+                  ) : null}
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      className="rounded-sm transition-colors hover:text-ink"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span className="text-ink-2">{item.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : eyebrow ? (
+          <p className="mb-1.5 text-[13px] text-ink-3">{eyebrow}</p>
         ) : null}
+
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.025em] text-balance text-ink wrap-break-word sm:text-[28px]">
+          {title}
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">
+          {subtitle}
+        </p>
       </div>
+
+      {actionSlot ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+          {actionSlot}
+        </div>
+      ) : null}
     </div>
   );
 };
