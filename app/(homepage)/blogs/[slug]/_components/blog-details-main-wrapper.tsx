@@ -1,8 +1,9 @@
 'use client';
 
+import { TBlogNeighbor } from '@/lib/blog-reading-order';
 import { readingMinutes } from '@/lib/utils';
 import { IBlog, ICategory } from '@/types';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { motion, useScroll, useSpring } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
@@ -22,12 +23,67 @@ const formatDate = (value: string) =>
 // Backend sometimes sends the author as a raw Mongo ObjectId — hide those.
 const isRawId = (value?: string) => /^[a-f0-9]{24}$/i.test(value ?? '');
 
+const ReadingNav = ({
+  categoryName,
+  previous,
+  next,
+}: {
+  categoryName?: string;
+  previous: TBlogNeighbor | null;
+  next: TBlogNeighbor | null;
+}) => {
+  if (!previous && !next) return null;
+
+  const where = categoryName ? ` in ${categoryName}` : '';
+  const linkClass =
+    'group flex flex-col rounded-lg border border-border bg-card px-4 py-3.5 transition-[border-color,translate] duration-300 ease-out hover:-translate-y-0.5 hover:border-foreground/25';
+
+  return (
+    <nav
+      aria-label={categoryName ? `Posts in ${categoryName}` : 'More posts'}
+      className="mb-8 grid gap-3 sm:grid-cols-2"
+    >
+      {previous ? (
+        <Link href={`/blogs/${previous.slug}`} className={linkClass}>
+          <span className="label-mono inline-flex items-center gap-1.5">
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Previous{where}
+          </span>
+          <span className="mt-2 text-sm font-semibold leading-snug">
+            {previous.title}
+          </span>
+        </Link>
+      ) : (
+        <div className="hidden sm:block" aria-hidden="true" />
+      )}
+      {next ? (
+        <Link
+          href={`/blogs/${next.slug}`}
+          className={`${linkClass} sm:items-end sm:text-right`}
+        >
+          <span className="label-mono inline-flex items-center gap-1.5 sm:flex-row-reverse">
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+            Next{where}
+          </span>
+          <span className="mt-2 text-sm font-semibold leading-snug">
+            {next.title}
+          </span>
+        </Link>
+      ) : null}
+    </nav>
+  );
+};
+
 const BlogDetailsMainWrapper = ({
   blog,
   category,
+  previous = null,
+  next = null,
 }: {
   blog: IBlog;
   category?: ICategory;
+  previous?: TBlogNeighbor | null;
+  next?: TBlogNeighbor | null;
 }) => {
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, {
@@ -133,6 +189,11 @@ const BlogDetailsMainWrapper = ({
         </div>
 
         <footer className="mt-16 w-full border-t border-line pt-8">
+          <ReadingNav
+            categoryName={category?.name}
+            previous={previous}
+            next={next}
+          />
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <Link
               href="/blogs"

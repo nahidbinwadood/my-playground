@@ -28,3 +28,4 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:journal
       - run: pnpm check:auth
+      - run: pnpm check:blogs
