@@ -101,7 +101,6 @@ Create a `.env` file in the root directory:
 ```env
 # Backend API base URL
 NEXT_PUBLIC_SERVER_URL=https://playground-backend-rho.vercel.app/api/v1
-NEXT_PUBLIC_ENV=development
 ```
 
 ### 4. Run Development Server

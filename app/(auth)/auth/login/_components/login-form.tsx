@@ -28,15 +28,11 @@ const LoginForm = () => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const isDevMode = process.env.NEXT_PUBLIC_ENV === 'development';
-
   const form = useForm<LoginFormValues>({
-    defaultValues: isDevMode
-      ? { email: 'superadmin@gmail.com', password: '***REMOVED***' }
-      : {
-          email: '',
-          password: '',
-        },
+    defaultValues: {
+      email: '',
+      password: '',
+    },
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
   });
